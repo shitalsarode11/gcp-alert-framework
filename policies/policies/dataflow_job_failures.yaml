@@ -1,0 +1,30 @@
+displayName: "Dataflow - Job Failures"
+documentation:
+  content: "Alert when Dataflow jobs fail or experience errors"
+  mimeType: "text/markdown"
+conditions:
+  - displayName: "Job failure detected"
+    conditionThreshold:
+      filter: 'resource.type="dataflow_job" AND metric.type="dataflow.googleapis.com/job/is_failed"'
+      aggregations:
+        - alignmentPeriod: "60s"
+          perSeriesAligner: "ALIGN_MAX"
+          crossSeriesReducer: "REDUCE_SUM"
+          groupByFields:
+            - "resource.job_name"
+      comparison: "COMPARISON_GT"
+      thresholdValue: 0
+      duration: "60s"
+combiner: "OR"
+enabled: true
+notificationChannels:
+  - "Email - Alert Admin"
+  - "Webhook - External Alerting"
+alertStrategy:
+  autoClose: "86400s"
+  notificationRateLimit:
+    period: "3600s"
+userLabels:
+  service: "dataflow"
+  severity: "critical"
+  managed_by: "cloud-build"

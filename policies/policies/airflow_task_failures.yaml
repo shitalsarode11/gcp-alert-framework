@@ -1,0 +1,30 @@
+displayName: "Cloud Composer - Airflow Task Failures"
+documentation:
+  content: "Alert when Airflow tasks fail in Cloud Composer environment"
+  mimeType: "text/markdown"
+conditions:
+  - displayName: "Task failure count exceeds threshold"
+    conditionThreshold:
+      filter: 'resource.type="cloud_composer_environment" AND metric.type="composer.googleapis.com/environment/dag_processing/total_parse_time"'
+      aggregations:
+        - alignmentPeriod: "300s"
+          perSeriesAligner: "ALIGN_MEAN"
+          crossSeriesReducer: "REDUCE_MEAN"
+          groupByFields:
+            - "resource.environment_name"
+      comparison: "COMPARISON_GT"
+      thresholdValue: 30
+      duration: "300s"
+combiner: "OR"
+enabled: true
+notificationChannels:
+  - "Email - Alert Admin"
+  - "Webhook - External Alerting"
+alertStrategy:
+  autoClose: "86400s"
+  notificationRateLimit:
+    period: "3600s"
+userLabels:
+  service: "composer"
+  severity: "warning"
+  managed_by: "cloud-build"

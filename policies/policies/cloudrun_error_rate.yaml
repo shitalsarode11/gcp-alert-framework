@@ -1,0 +1,30 @@
+displayName: "Cloud Run - High Error Rate"
+documentation:
+  content: "Alert when Cloud Run service experiences high error rate"
+  mimeType: "text/markdown"
+conditions:
+  - displayName: "5xx error rate exceeds threshold"
+    conditionThreshold:
+      filter: 'resource.type="cloud_run_revision" AND metric.type="run.googleapis.com/request_count" AND metric.label.response_code_class="5xx"'
+      aggregations:
+        - alignmentPeriod: "60s"
+          perSeriesAligner: "ALIGN_RATE"
+          crossSeriesReducer: "REDUCE_SUM"
+          groupByFields:
+            - "resource.service_name"
+      comparison: "COMPARISON_GT"
+      thresholdValue: 5
+      duration: "180s"
+combiner: "OR"
+enabled: true
+notificationChannels:
+  - "Email - Alert Admin"
+  - "Webhook - External Alerting"
+alertStrategy:
+  autoClose: "86400s"
+  notificationRateLimit:
+    period: "1800s"
+userLabels:
+  service: "cloudrun"
+  severity: "critical"
+  managed_by: "cloud-build"

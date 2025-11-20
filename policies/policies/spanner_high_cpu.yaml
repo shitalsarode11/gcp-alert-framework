@@ -1,0 +1,30 @@
+displayName: "Spanner - High CPU Utilization"
+documentation:
+  content: "Alert when Cloud Spanner instance CPU utilization exceeds threshold"
+  mimeType: "text/markdown"
+conditions:
+  - displayName: "CPU utilization above 75%"
+    conditionThreshold:
+      filter: 'resource.type="spanner_instance" AND metric.type="spanner.googleapis.com/instance/cpu/utilization"'
+      aggregations:
+        - alignmentPeriod: "60s"
+          perSeriesAligner: "ALIGN_MEAN"
+          crossSeriesReducer: "REDUCE_MEAN"
+          groupByFields:
+            - "resource.instance_id"
+      comparison: "COMPARISON_GT"
+      thresholdValue: 0.75
+      duration: "300s"
+combiner: "OR"
+enabled: true
+notificationChannels:
+  - "Email - Alert Admin"
+  - "Webhook - External Alerting"
+alertStrategy:
+  autoClose: "86400s"
+  notificationRateLimit:
+    period: "1800s"  # 30 minutes
+userLabels:
+  service: "spanner"
+  severity: "critical"
+  managed_by: "cloud-build"

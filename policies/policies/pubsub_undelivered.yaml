@@ -1,0 +1,30 @@
+displayName: "Pub/Sub - Undelivered Messages"
+documentation:
+  content: "Alert when Pub/Sub subscription has undelivered messages accumulating"
+  mimeType: "text/markdown"
+conditions:
+  - displayName: "High undelivered message count"
+    conditionThreshold:
+      filter: 'resource.type="pubsub_subscription" AND metric.type="pubsub.googleapis.com/subscription/num_undelivered_messages"'
+      aggregations:
+        - alignmentPeriod: "300s"
+          perSeriesAligner: "ALIGN_MEAN"
+          crossSeriesReducer: "REDUCE_SUM"
+          groupByFields:
+            - "resource.subscription_id"
+      comparison: "COMPARISON_GT"
+      thresholdValue: 1000
+      duration: "300s"
+combiner: "OR"
+enabled: true
+notificationChannels:
+  - "Email - Alert Admin"
+  - "Webhook - External Alerting"
+alertStrategy:
+  autoClose: "86400s"  # 24 hours
+  notificationRateLimit:
+    period: "3600s"  # 1 hour
+userLabels:
+  service: "pubsub"
+  severity: "warning"
+  managed_by: "cloud-build"
