@@ -1,0 +1,30 @@
+displayName: "BigQuery - Job Failures"
+documentation:
+  content: "Alert when BigQuery jobs fail at high rate"
+  mimeType: "text/markdown"
+conditions:
+  - displayName: "Job failure rate is high"
+    conditionThreshold:
+      filter: 'resource.type="bigquery_project" AND metric.type="bigquery.googleapis.com/job/num_failed_jobs"'
+      aggregations:
+        - alignmentPeriod: "300s"
+          perSeriesAligner: "ALIGN_RATE"
+          crossSeriesReducer: "REDUCE_SUM"
+          groupByFields:
+            - "resource.project_id"
+      comparison: "COMPARISON_GT"
+      thresholdValue: 5
+      duration: "300s"
+combiner: "OR"
+enabled: true
+notificationChannels:
+  - "Email - Alert Admin"
+  - "Webhook - External Alerting"
+alertStrategy:
+  autoClose: "86400s"
+  notificationRateLimit:
+    period: "3600s"
+userLabels:
+  service: "bigquery"
+  severity: "warning"
+  managed_by: "cloud-build"

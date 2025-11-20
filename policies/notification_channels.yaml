@@ -1,0 +1,20 @@
+notificationChannels:
+  - displayName: "Email - Alert Admin"
+    type: "email"
+    description: "Email notifications for monitoring alerts"
+    enabled: true
+    labels:
+      email_address: "alerts@example.com"
+    userLabels:
+      environment: "production"
+      managed_by: "cloud-build"
+
+  - displayName: "Webhook - External Alerting"
+    type: "webhook_tokenauth"
+    description: "Webhook notifications for external alerting systems"
+    enabled: true
+    labels:
+      url: "${WEBHOOK_URL}"
+    userLabels:
+      environment: "production"
+      managed_by: "cloud-build"

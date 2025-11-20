@@ -1,0 +1,30 @@
+displayName: "Cloud Storage - 4xx Error Rate"
+documentation:
+  content: "Alert when Cloud Storage bucket experiences high rate of 4xx errors"
+  mimeType: "text/markdown"
+conditions:
+  - displayName: "4xx error rate exceeds threshold"
+    conditionThreshold:
+      filter: 'resource.type="gcs_bucket" AND metric.type="storage.googleapis.com/api/request_count" AND metric.label.response_code=monitoring.regex.full_match("4.*")'
+      aggregations:
+        - alignmentPeriod: "60s"
+          perSeriesAligner: "ALIGN_RATE"
+          crossSeriesReducer: "REDUCE_SUM"
+          groupByFields:
+            - "resource.bucket_name"
+      comparison: "COMPARISON_GT"
+      thresholdValue: 10
+      duration: "180s"
+combiner: "OR"
+enabled: true
+notificationChannels:
+  - "Email - Alert Admin"
+  - "Webhook - External Alerting"
+alertStrategy:
+  autoClose: "86400s"
+  notificationRateLimit:
+    period: "3600s"
+userLabels:
+  service: "storage"
+  severity: "warning"
+  managed_by: "cloud-build"

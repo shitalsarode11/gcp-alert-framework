@@ -1,0 +1,30 @@
+displayName: "Cloud Scheduler - Missed Job Runs"
+documentation:
+  content: "Alert when Cloud Scheduler jobs miss their scheduled runs"
+  mimeType: "text/markdown"
+conditions:
+  - displayName: "Job execution failures"
+    conditionThreshold:
+      filter: 'resource.type="cloud_scheduler_job" AND metric.type="cloudscheduler.googleapis.com/job/attempt_count" AND metric.label.response_class="error"'
+      aggregations:
+        - alignmentPeriod: "300s"
+          perSeriesAligner: "ALIGN_RATE"
+          crossSeriesReducer: "REDUCE_SUM"
+          groupByFields:
+            - "resource.job_id"
+      comparison: "COMPARISON_GT"
+      thresholdValue: 0
+      duration: "300s"
+combiner: "OR"
+enabled: true
+notificationChannels:
+  - "Email - Alert Admin"
+  - "Webhook - External Alerting"
+alertStrategy:
+  autoClose: "86400s"
+  notificationRateLimit:
+    period: "3600s"
+userLabels:
+  service: "cloudscheduler"
+  severity: "warning"
+  managed_by: "cloud-build"
